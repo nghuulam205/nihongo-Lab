@@ -20,7 +20,11 @@
 
     <section class="card" data-tab="kana">
       <div class="row">
-        <h2>Bảng Hiragana</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <h2 id="kana-title">Bảng Hiragana</h2>
+          <button type="button" id="script-hiragana" class="chip" style="border-color:#1f7a4c;color:#1f7a4c;font-weight:600;">Chữ mềm</button>
+          <button type="button" id="script-katakana" class="chip">Chữ cứng</button>
+        </div>
         <button type="button" id="slow-toggle" class="chip">Tốc độ: Thường</button>
       </div>
       <div id="kana-grid" class="kana-grid"></div>
