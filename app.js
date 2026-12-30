@@ -249,5 +249,39 @@
       document.querySelectorAll("section.card[data-tab]").forEach((s) => { s.hidden = s.dataset.tab !== tab; });
       document.querySelectorAll("#bottom-nav .nav-btn").forEach((x) => x.classList.toggle("active", x === b));
     };
-  }
+  }  const loadN5N4Json = async () => {
+    try {
+      const res = await fetch("./data/minna-n5-n4.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      const map = new Map(VOCAB.map((v) => [`${v.lessonNum || 0}_${v.kana || v.jp}`, v]));
+      rows.forEach((r, i) => {
+        const lessonNum = Number(r.lesson || r.lessonNum || 0);
+        const kana = r.kana || r.jp;
+        if (!lessonNum || !kana) return;
+        const cat = r.cat === "n5" ? "n5" : "n4";
+        const key = `${lessonNum}_${kana}`;
+        map.set(key, {
+          id: r.id || `n4_${lessonNum}_${i}`,
+          jp: kana,
+          kana,
+          kanji: r.kanji || kana,
+          vi: r.vi || "",
+          book: r.book || (lessonNum <= 25 ? "b1" : "b2"),
+          lessonNum,
+          lesson: `Bài ${lessonNum}`,
+          cat
+        });
+      });
+
+      VOCAB.splice(0, VOCAB.length, ...map.values());
+      renderVocab();
+      renderQuiz();
+    } catch {
+      // Mở file:// trực tiếp thì dùng sẵn dữ liệu JS
+    }
+  };
+  loadN5N4Json();
 })();
