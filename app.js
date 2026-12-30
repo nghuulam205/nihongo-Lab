@@ -27,12 +27,16 @@
     ["ン", "n"], ["", ""], ["", ""], ["", ""], ["", ""]
   ];
 
-  const VOCAB = [
-    { id: "v1", jp: "確認します", kana: "かくにんします", vi: "Kiểm tra, xác nhận", cat: "n5" },
-    { id: "v2", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", cat: "n4" },
-    { id: "v3", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", cat: "auto" },
-    { id: "v4", jp: "ブレーキパッド", kana: "ぶれーきぱっど", vi: "Má phanh", cat: "auto" }
+  const FALLBACK_VOCAB = [
+    { id: "b1_1", jp: "確認します", kana: "かくにんします", vi: "Xác nhận, kiểm tra", book: "b1", lesson: "Bài 25", cat: "n5" },
+    { id: "b2_1", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", book: "b2", lesson: "Bài 41", cat: "n4" },
+    { id: "au_1", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", book: "b2", lesson: "Garage", cat: "auto" }
   ];
+
+  const VOCAB =
+    Array.isArray(window.VOCAB_DATA) && window.VOCAB_DATA.length
+      ? window.VOCAB_DATA
+      : FALLBACK_VOCAB;
 
   const KAIWA = [
     { jp: "どこが気になりますか？", romaji: "Doko ga ki ni narimasu ka?", vi: "Chỗ nào làm bạn bận tâm ạ?" },
@@ -50,6 +54,7 @@
 
   const toast = (msg) => {
     const wrap = document.getElementById("toast-wrap");
+    if (!wrap) return;
     wrap.innerHTML = `<div class="toast">${msg}</div>`;
     setTimeout(() => { wrap.innerHTML = ""; }, 1600);
   };
@@ -70,25 +75,33 @@
     state.streak = state.lastDay === y ? state.streak + 1 : 1;
     state.lastDay = d;
     localStorage.setItem(KEY, JSON.stringify(state));
-    document.getElementById("streak-val").textContent = String(state.streak);
+    const el = document.getElementById("streak-val");
+    if (el) el.textContent = String(state.streak);
   };
 
-  document.getElementById("streak-val").textContent = String(state.streak);
-  document.getElementById("slow-toggle").onclick = (e) => {
-    slow = !slow;
-    e.target.textContent = slow ? "Tốc độ: Chậm" : "Tốc độ: Thường";
-  };
+  const streakEl = document.getElementById("streak-val");
+  if (streakEl) streakEl.textContent = String(state.streak);
 
+  const slowBtn = document.getElementById("slow-toggle");
+  if (slowBtn) {
+    slowBtn.onclick = (e) => {
+      slow = !slow;
+      e.target.textContent = slow ? "Tốc độ: Chậm" : "Tốc độ: Thường";
+    };
+  }
+
+  // Kana
   const kanaGrid = document.getElementById("kana-grid");
   const hiraBtn = document.getElementById("script-hiragana");
   const kataBtn = document.getElementById("script-katakana");
   const kanaTitle = document.getElementById("kana-title");
 
   const renderKana = () => {
+    if (!kanaGrid) return;
     const list = scriptMode === "hiragana" ? HIRAGANA : KATAKANA;
-    kanaTitle.textContent = scriptMode === "hiragana" ? "Bảng Hiragana" : "Bảng Katakana";
-    hiraBtn.style.cssText = scriptMode === "hiragana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
-    kataBtn.style.cssText = scriptMode === "katakana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
+    if (kanaTitle) kanaTitle.textContent = scriptMode === "hiragana" ? "Bảng Hiragana" : "Bảng Katakana";
+    if (hiraBtn) hiraBtn.style.cssText = scriptMode === "hiragana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
+    if (kataBtn) kataBtn.style.cssText = scriptMode === "katakana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
 
     kanaGrid.innerHTML = list.map(([c, r]) => {
       if (!c) return `<div style="visibility:hidden;"></div>`;
@@ -96,61 +109,128 @@
     }).join("");
   };
 
-  hiraBtn.onclick = () => { scriptMode = "hiragana"; renderKana(); };
-  kataBtn.onclick = () => { scriptMode = "katakana"; renderKana(); };
-  kanaGrid.onclick = (e) => {
-    const b = e.target.closest(".kana-btn");
-    if (b) { speak(b.dataset.jp); touchStreak(); }
-  };
+  if (hiraBtn) hiraBtn.onclick = () => { scriptMode = "hiragana"; renderKana(); };
+  if (kataBtn) kataBtn.onclick = () => { scriptMode = "katakana"; renderKana(); };
+  if (kanaGrid) {
+    kanaGrid.onclick = (e) => {
+      const b = e.target.closest(".kana-btn");
+      if (b) { speak(b.dataset.jp); touchStreak(); }
+    };
+  }
   renderKana();
 
+  // Vocab (lọc theo quyển Sơ cấp I / II + nhóm + tìm kiếm)
   const vocabList = document.getElementById("vocab-list");
   const catSel = document.getElementById("vocab-cat");
+  const bookSel = document.getElementById("vocab-book");
   const searchInp = document.getElementById("vocab-search");
+
   const renderVocab = () => {
-    const cat = catSel.value, q = searchInp.value.trim().toLowerCase();
-    const rows = VOCAB.filter((v) => (cat === "all" || v.cat === cat) && (!q || v.jp.includes(q) || v.vi.toLowerCase().includes(q)));
+    if (!vocabList) return;
+    const cat = catSel ? catSel.value : "all";
+    const book = bookSel ? bookSel.value : "all";
+    const q = (searchInp ? searchInp.value : "").trim().toLowerCase();
+
+    const rows = VOCAB.filter((v) =>
+      (cat === "all" || v.cat === cat) &&
+      (book === "all" || v.book === book) &&
+      (!q || v.jp.includes(q) || (v.kana || "").includes(q) || v.vi.toLowerCase().includes(q))
+    );
+
     vocabList.innerHTML = rows.map((v) => {
       const done = state.learned.includes(v.id);
-      return `<div class="item-card"><div><div class="jp">${v.jp} <span class="meta">(${v.kana})</span></div><div class="meta">${v.vi}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" data-sp="${v.jp}">Nghe</button><button type="button" class="btn-mini ${done ? "done" : ""}" data-lr="${v.id}">${done ? "Đã thuộc" : "Học"}</button></div></div>`;
-    }).join("");
+      const bookLabel = v.book === "b1" ? "Sơ cấp I" : "Sơ cấp II";
+      return `
+        <div class="item-card">
+          <div>
+            <div class="jp">${v.jp} <span class="meta">(${v.kana || ""})</span></div>
+            <div class="meta">${v.vi} · <small>${bookLabel} · ${v.lesson || ""}</small></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-mini" data-sp="${v.jp}">Nghe</button>
+            <button type="button" class="btn-mini ${done ? "done" : ""}" data-lr="${v.id}">${done ? "Đã thuộc" : "Học"}</button>
+          </div>
+        </div>
+      `;
+    }).join("") || `<p class="note">Không tìm thấy từ phù hợp.</p>`;
   };
-  catSel.onchange = searchInp.oninput = renderVocab;
-  vocabList.onclick = (e) => {
-    if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); }
-    if (e.target.dataset.lr) {
-      const id = e.target.dataset.lr;
-      state.learned = state.learned.includes(id) ? state.learned.filter((x) => x !== id) : [...state.learned, id];
-      localStorage.setItem(KEY, JSON.stringify(state));
-      touchStreak(); renderVocab(); toast("Đã lưu tiến độ");
-    }
-  };
+
+  if (catSel) catSel.onchange = renderVocab;
+  if (bookSel) bookSel.onchange = renderVocab;
+  if (searchInp) searchInp.oninput = renderVocab;
+
+  if (vocabList) {
+    vocabList.onclick = (e) => {
+      if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); }
+      if (e.target.dataset.lr) {
+        const id = e.target.dataset.lr;
+        state.learned = state.learned.includes(id)
+          ? state.learned.filter((x) => x !== id)
+          : [...state.learned, id];
+        localStorage.setItem(KEY, JSON.stringify(state));
+        touchStreak();
+        renderVocab();
+        toast("Đã lưu tiến độ");
+      }
+    };
+  }
   renderVocab();
 
+  // Kaiwa
   const kaiwaList = document.getElementById("kaiwa-list");
-  kaiwaList.innerHTML = KAIWA.map((k) => `<div class="item-card"><div><div class="jp">${k.jp}</div><div class="meta">${k.romaji} — ${k.vi}</div></div><button type="button" class="btn-mini" data-sp="${k.jp}">Nghe</button></div>`).join("");
-  kaiwaList.onclick = (e) => { if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); } };
+  if (kaiwaList) {
+    kaiwaList.innerHTML = KAIWA.map((k) => `
+      <div class="item-card">
+        <div>
+          <div class="jp">${k.jp}</div>
+          <div class="meta">${k.romaji} — ${k.vi}</div>
+        </div>
+        <button type="button" class="btn-mini" data-sp="${k.jp}">Nghe</button>
+      </div>
+    `).join("");
+    kaiwaList.onclick = (e) => {
+      if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); }
+    };
+  }
 
+  // Quiz (dùng toàn bộ VOCAB đã nạp từ vocab-data.js)
   let qIdx = 0;
   const renderQuiz = () => {
-    const t = VOCAB[qIdx % VOCAB.length];
-    const opts = VOCAB.slice().sort(() => Math.random() - 0.5);
     const box = document.getElementById("quiz-box");
-    box.innerHTML = `<div class="jp">${t.jp}</div><div class="quiz-options">${opts.map((o) => `<button type="button" class="opt-btn" data-ok="${o.id === t.id}">${o.vi}</button>`).join("")}</div>`;
+    if (!box || !VOCAB.length) return;
+    const t = VOCAB[qIdx % VOCAB.length];
+    const pool = VOCAB.filter((x) => x.id !== t.id).slice(0, 3);
+    const opts = [t, ...pool].sort(() => Math.random() - 0.5);
+
+    box.innerHTML = `
+      <div class="jp">${t.jp}</div>
+      <div class="quiz-options">
+        ${opts.map((o) => `<button type="button" class="opt-btn" data-ok="${o.id === t.id}">${o.vi}</button>`).join("")}
+      </div>
+    `;
     box.querySelector(".quiz-options").onclick = (e) => {
-      const b = e.target.closest(".opt-btn"); if (!b) return;
+      const b = e.target.closest(".opt-btn");
+      if (!b) return;
       const ok = b.dataset.ok === "true";
       b.classList.add(ok ? "ok" : "no");
-      touchStreak(); toast(ok ? "Đúng rồi!" : `Đáp án: ${t.vi}`);
+      touchStreak();
+      toast(ok ? "Đúng rồi!" : `Đáp án: ${t.vi}`);
     };
   };
-  document.getElementById("next-quiz-btn").onclick = () => { qIdx++; renderQuiz(); };
+
+  const nextQuizBtn = document.getElementById("next-quiz-btn");
+  if (nextQuizBtn) nextQuizBtn.onclick = () => { qIdx++; renderQuiz(); };
   renderQuiz();
 
-  document.getElementById("bottom-nav").onclick = (e) => {
-    const b = e.target.closest(".nav-btn"); if (!b) return;
-    const tab = b.dataset.target;
-    document.querySelectorAll("section.card[data-tab]").forEach((s) => { s.hidden = s.dataset.tab !== tab; });
-    document.querySelectorAll("#bottom-nav .nav-btn").forEach((x) => x.classList.toggle("active", x === b));
-  };
+  // Tabs
+  const nav = document.getElementById("bottom-nav");
+  if (nav) {
+    nav.onclick = (e) => {
+      const b = e.target.closest(".nav-btn");
+      if (!b) return;
+      const tab = b.dataset.target;
+      document.querySelectorAll("section.card[data-tab]").forEach((s) => { s.hidden = s.dataset.tab !== tab; });
+      document.querySelectorAll("#bottom-nav .nav-btn").forEach((x) => x.classList.toggle("active", x === b));
+    };
+  }
 })();
