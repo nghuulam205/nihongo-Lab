@@ -1,17 +1,39 @@
 (() => {
-  const KANA = [
+  const HIRAGANA = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
     ["か", "ka"], ["き", "ki"], ["く", "ku"], ["け", "ke"], ["こ", "ko"],
     ["さ", "sa"], ["し", "shi"], ["す", "su"], ["せ", "se"], ["そ", "so"],
     ["た", "ta"], ["ち", "chi"], ["つ", "tsu"], ["て", "te"], ["と", "to"],
-    ["な", "na"], ["に", "ni"], ["ぬ", "nu"], ["ね", "ne"], ["の", "no"]
+    ["な", "na"], ["に", "ni"], ["ぬ", "nu"], ["ね", "ne"], ["の", "no"],
+    ["は", "ha"], ["ひ", "hi"], ["ふ", "fu"], ["へ", "he"], ["ほ", "ho"],
+    ["ま", "ma"], ["み", "mi"], ["む", "mu"], ["め", "me"], ["も", "mo"],
+    ["や", "ya"], ["", ""], ["ゆ", "yu"], ["", ""], ["よ", "yo"],
+    ["ら", "ra"], ["り", "ri"], ["る", "ru"], ["れ", "re"], ["ろ", "ro"],
+    ["わ", "wa"], ["", ""], ["", ""], ["", ""], ["を", "wo"],
+    ["ん", "n"], ["", ""], ["", ""], ["", ""], ["", ""]
   ];
+
+  const KATAKANA = [
+    ["ア", "a"], ["イ", "i"], ["ウ", "u"], ["エ", "e"], ["オ", "o"],
+    ["カ", "ka"], ["キ", "ki"], ["ク", "ku"], ["ケ", "ke"], ["コ", "ko"],
+    ["サ", "sa"], ["シ", "shi"], ["ス", "su"], ["セ", "se"], ["ソ", "so"],
+    ["タ", "ta"], ["チ", "chi"], ["ツ", "tsu"], ["テ", "te"], ["ト", "to"],
+    ["ナ", "na"], ["ニ", "ni"], ["ヌ", "nu"], ["ネ", "ne"], ["ノ", "no"],
+    ["ハ", "ha"], ["ヒ", "hi"], ["フ", "fu"], ["ヘ", "he"], ["ホ", "ho"],
+    ["マ", "ma"], ["ミ", "mi"], ["ム", "mu"], ["メ", "me"], ["モ", "mo"],
+    ["ヤ", "ya"], ["", ""], ["ユ", "yu"], ["", ""], ["ヨ", "yo"],
+    ["ラ", "ra"], ["リ", "ri"], ["ル", "ru"], ["レ", "re"], ["ロ", "ro"],
+    ["ワ", "wa"], ["", ""], ["", ""], ["", ""], ["ヲ", "wo"],
+    ["ン", "n"], ["", ""], ["", ""], ["", ""], ["", ""]
+  ];
+
   const VOCAB = [
     { id: "v1", jp: "確認します", kana: "かくにんします", vi: "Kiểm tra, xác nhận", cat: "n5" },
     { id: "v2", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", cat: "n4" },
     { id: "v3", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", cat: "auto" },
     { id: "v4", jp: "ブレーキパッド", kana: "ぶれーきぱっど", vi: "Má phanh", cat: "auto" }
   ];
+
   const KAIWA = [
     { jp: "どこが気になりますか？", romaji: "Doko ga ki ni narimasu ka?", vi: "Chỗ nào làm bạn bận tâm ạ?" },
     { jp: "オイル交換が必要です。", romaji: "Oiru kōkan ga hitsuyō desu.", vi: "Cần thay dầu máy." }
@@ -24,20 +46,23 @@
     catch { return { learned: [], streak: 0, lastDay: "" }; }
   })();
   let slow = false;
+  let scriptMode = "hiragana";
 
   const toast = (msg) => {
     const wrap = document.getElementById("toast-wrap");
     wrap.innerHTML = `<div class="toast">${msg}</div>`;
     setTimeout(() => { wrap.innerHTML = ""; }, 1600);
   };
+
   const speak = (text) => {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
     u.rate = slow ? 0.72 : 1;
     speechSynthesis.speak(u);
   };
+
   const touchStreak = () => {
     const d = today();
     if (state.lastDay === d) return;
@@ -55,8 +80,29 @@
   };
 
   const kanaGrid = document.getElementById("kana-grid");
-  kanaGrid.innerHTML = KANA.map(([c, r]) => `<button type="button" class="kana-btn" data-jp="${c}"><strong>${c}</strong><span>${r}</span></button>`).join("");
-  kanaGrid.onclick = (e) => { const b = e.target.closest(".kana-btn"); if (b) { speak(b.dataset.jp); touchStreak(); } };
+  const hiraBtn = document.getElementById("script-hiragana");
+  const kataBtn = document.getElementById("script-katakana");
+  const kanaTitle = document.getElementById("kana-title");
+
+  const renderKana = () => {
+    const list = scriptMode === "hiragana" ? HIRAGANA : KATAKANA;
+    kanaTitle.textContent = scriptMode === "hiragana" ? "Bảng Hiragana" : "Bảng Katakana";
+    hiraBtn.style.cssText = scriptMode === "hiragana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
+    kataBtn.style.cssText = scriptMode === "katakana" ? "border-color:#1f7a4c;color:#1f7a4c;font-weight:600;" : "";
+
+    kanaGrid.innerHTML = list.map(([c, r]) => {
+      if (!c) return `<div style="visibility:hidden;"></div>`;
+      return `<button type="button" class="kana-btn" data-jp="${c}"><strong>${c}</strong><span>${r}</span></button>`;
+    }).join("");
+  };
+
+  hiraBtn.onclick = () => { scriptMode = "hiragana"; renderKana(); };
+  kataBtn.onclick = () => { scriptMode = "katakana"; renderKana(); };
+  kanaGrid.onclick = (e) => {
+    const b = e.target.closest(".kana-btn");
+    if (b) { speak(b.dataset.jp); touchStreak(); }
+  };
+  renderKana();
 
   const vocabList = document.getElementById("vocab-list");
   const catSel = document.getElementById("vocab-cat");
