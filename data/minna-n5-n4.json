@@ -1,0 +1,7 @@
+[
+  { "id": "l01_01", "lesson": 1, "book": "b1", "cat": "n5", "kana": "わたし", "kanji": "私", "vi": "Tôi" },
+  { "id": "l01_02", "lesson": 1, "book": "b1", "cat": "n5", "kana": "せんせい", "kanji": "先生", "vi": "Giáo viên, thầy/cô" },
+  { "id": "l18_01", "lesson": 18, "book": "b1", "cat": "n4", "kana": "うんてんします", "kanji": "運転します", "vi": "Lái xe" },
+  { "id": "l26_01", "lesson": 26, "book": "b2", "cat": "n4", "kana": "みます", "kanji": "見ます", "vi": "Xem xét, thử" },
+  { "id": "l41_01", "lesson": 41, "book": "b2", "cat": "n4", "kana": "こしょう", "kanji": "故障", "vi": "Hỏng hóc, sự cố" }
+]
