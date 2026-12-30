@@ -33,12 +33,19 @@
     <section class="card" data-tab="vocab" hidden>
       <div class="row">
         <h2>Từ vựng</h2>
-        <select id="vocab-cat">
-          <option value="all">Tất cả</option>
-          <option value="n5">N5 / Minna</option>
-          <option value="n4">N4</option>
-          <option value="auto">Ô tô</option>
-        </select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="vocab-book" style="width:auto;margin-top:0;">
+            <option value="all">Cả 2 quyển</option>
+            <option value="b1">Sơ cấp I (1–25)</option>
+            <option value="b2">Sơ cấp II (26–50)</option>
+          </select>
+          <select id="vocab-cat" style="width:auto;margin-top:0;">
+            <option value="all">Tất cả</option>
+            <option value="n5">N5 / Minna</option>
+            <option value="n4">N4</option>
+            <option value="auto">Ô tô</option>
+          </select>
+        </div>
       </div>
       <input type="text" id="vocab-search" placeholder="Tìm chữ Nhật hoặc nghĩa..." />
       <div id="vocab-list" class="vocab-list"></div>
@@ -63,6 +70,7 @@
     <button type="button" class="nav-btn" data-target="quiz">Quiz</button>
   </nav>
 
+  <script src="vocab-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
