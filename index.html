@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nihongo Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Nihongo Lab</h1>
+        <p class="subtitle">N5–N4 · Kaiwa · Ô tô</p>
+      </div>
+      <div class="streak-pill">Chuỗi: <strong id="streak-val">0</strong> ngày</div>
+    </header>
+
+    <section class="card" data-tab="kana">
+      <div class="row">
+        <h2>Bảng Hiragana</h2>
+        <button type="button" id="slow-toggle" class="chip">Tốc độ: Thường</button>
+      </div>
+      <div id="kana-grid" class="kana-grid"></div>
+    </section>
+
+    <section class="card" data-tab="vocab" hidden>
+      <div class="row">
+        <h2>Từ vựng</h2>
+        <select id="vocab-cat">
+          <option value="all">Tất cả</option>
+          <option value="n5">N5 / Minna</option>
+          <option value="n4">N4</option>
+          <option value="auto">Ô tô</option>
+        </select>
+      </div>
+      <input type="text" id="vocab-search" placeholder="Tìm chữ Nhật hoặc nghĩa..." />
+      <div id="vocab-list" class="vocab-list"></div>
+    </section>
+
+    <section class="card" data-tab="kaiwa" hidden>
+      <h2>Kaiwa</h2>
+      <div id="kaiwa-list" class="kaiwa-list"></div>
+    </section>
+
+    <section class="card" data-tab="quiz" hidden>
+      <h2>Quiz</h2>
+      <div id="quiz-box"></div>
+      <button type="button" id="next-quiz-btn" class="btn-primary">Câu tiếp theo</button>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button type="button" class="nav-btn active" data-target="kana">Kana</button>
+    <button type="button" class="nav-btn" data-target="vocab">Từ vựng</button>
+    <button type="button" class="nav-btn" data-target="kaiwa">Kaiwa</button>
+    <button type="button" class="nav-btn" data-target="quiz">Quiz</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
