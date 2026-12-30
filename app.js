@@ -1,0 +1,110 @@
+(() => {
+  const KANA = [
+    ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
+    ["か", "ka"], ["き", "ki"], ["く", "ku"], ["け", "ke"], ["こ", "ko"],
+    ["さ", "sa"], ["し", "shi"], ["す", "su"], ["せ", "se"], ["そ", "so"],
+    ["た", "ta"], ["ち", "chi"], ["つ", "tsu"], ["て", "te"], ["と", "to"],
+    ["な", "na"], ["に", "ni"], ["ぬ", "nu"], ["ね", "ne"], ["の", "no"]
+  ];
+  const VOCAB = [
+    { id: "v1", jp: "確認します", kana: "かくにんします", vi: "Kiểm tra, xác nhận", cat: "n5" },
+    { id: "v2", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", cat: "n4" },
+    { id: "v3", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", cat: "auto" },
+    { id: "v4", jp: "ブレーキパッド", kana: "ぶれーきぱっど", vi: "Má phanh", cat: "auto" }
+  ];
+  const KAIWA = [
+    { jp: "どこが気になりますか？", romaji: "Doko ga ki ni narimasu ka?", vi: "Chỗ nào làm bạn bận tâm ạ?" },
+    { jp: "オイル交換が必要です。", romaji: "Oiru kōkan ga hitsuyō desu.", vi: "Cần thay dầu máy." }
+  ];
+
+  const KEY = "nihongo_lab_v1";
+  const today = () => new Date().toISOString().slice(0, 10);
+  const state = (() => {
+    try { return JSON.parse(localStorage.getItem(KEY)) || { learned: [], streak: 0, lastDay: "" }; }
+    catch { return { learned: [], streak: 0, lastDay: "" }; }
+  })();
+  let slow = false;
+
+  const toast = (msg) => {
+    const wrap = document.getElementById("toast-wrap");
+    wrap.innerHTML = `<div class="toast">${msg}</div>`;
+    setTimeout(() => { wrap.innerHTML = ""; }, 1600);
+  };
+  const speak = (text) => {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = slow ? 0.72 : 1;
+    speechSynthesis.speak(u);
+  };
+  const touchStreak = () => {
+    const d = today();
+    if (state.lastDay === d) return;
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = state.lastDay === y ? state.streak + 1 : 1;
+    state.lastDay = d;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    document.getElementById("streak-val").textContent = String(state.streak);
+  };
+
+  document.getElementById("streak-val").textContent = String(state.streak);
+  document.getElementById("slow-toggle").onclick = (e) => {
+    slow = !slow;
+    e.target.textContent = slow ? "Tốc độ: Chậm" : "Tốc độ: Thường";
+  };
+
+  const kanaGrid = document.getElementById("kana-grid");
+  kanaGrid.innerHTML = KANA.map(([c, r]) => `<button type="button" class="kana-btn" data-jp="${c}"><strong>${c}</strong><span>${r}</span></button>`).join("");
+  kanaGrid.onclick = (e) => { const b = e.target.closest(".kana-btn"); if (b) { speak(b.dataset.jp); touchStreak(); } };
+
+  const vocabList = document.getElementById("vocab-list");
+  const catSel = document.getElementById("vocab-cat");
+  const searchInp = document.getElementById("vocab-search");
+  const renderVocab = () => {
+    const cat = catSel.value, q = searchInp.value.trim().toLowerCase();
+    const rows = VOCAB.filter((v) => (cat === "all" || v.cat === cat) && (!q || v.jp.includes(q) || v.vi.toLowerCase().includes(q)));
+    vocabList.innerHTML = rows.map((v) => {
+      const done = state.learned.includes(v.id);
+      return `<div class="item-card"><div><div class="jp">${v.jp} <span class="meta">(${v.kana})</span></div><div class="meta">${v.vi}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" data-sp="${v.jp}">Nghe</button><button type="button" class="btn-mini ${done ? "done" : ""}" data-lr="${v.id}">${done ? "Đã thuộc" : "Học"}</button></div></div>`;
+    }).join("");
+  };
+  catSel.onchange = searchInp.oninput = renderVocab;
+  vocabList.onclick = (e) => {
+    if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); }
+    if (e.target.dataset.lr) {
+      const id = e.target.dataset.lr;
+      state.learned = state.learned.includes(id) ? state.learned.filter((x) => x !== id) : [...state.learned, id];
+      localStorage.setItem(KEY, JSON.stringify(state));
+      touchStreak(); renderVocab(); toast("Đã lưu tiến độ");
+    }
+  };
+  renderVocab();
+
+  const kaiwaList = document.getElementById("kaiwa-list");
+  kaiwaList.innerHTML = KAIWA.map((k) => `<div class="item-card"><div><div class="jp">${k.jp}</div><div class="meta">${k.romaji} — ${k.vi}</div></div><button type="button" class="btn-mini" data-sp="${k.jp}">Nghe</button></div>`).join("");
+  kaiwaList.onclick = (e) => { if (e.target.dataset.sp) { speak(e.target.dataset.sp); touchStreak(); } };
+
+  let qIdx = 0;
+  const renderQuiz = () => {
+    const t = VOCAB[qIdx % VOCAB.length];
+    const opts = VOCAB.slice().sort(() => Math.random() - 0.5);
+    const box = document.getElementById("quiz-box");
+    box.innerHTML = `<div class="jp">${t.jp}</div><div class="quiz-options">${opts.map((o) => `<button type="button" class="opt-btn" data-ok="${o.id === t.id}">${o.vi}</button>`).join("")}</div>`;
+    box.querySelector(".quiz-options").onclick = (e) => {
+      const b = e.target.closest(".opt-btn"); if (!b) return;
+      const ok = b.dataset.ok === "true";
+      b.classList.add(ok ? "ok" : "no");
+      touchStreak(); toast(ok ? "Đúng rồi!" : `Đáp án: ${t.vi}`);
+    };
+  };
+  document.getElementById("next-quiz-btn").onclick = () => { qIdx++; renderQuiz(); };
+  renderQuiz();
+
+  document.getElementById("bottom-nav").onclick = (e) => {
+    const b = e.target.closest(".nav-btn"); if (!b) return;
+    const tab = b.dataset.target;
+    document.querySelectorAll("section.card[data-tab]").forEach((s) => { s.hidden = s.dataset.tab !== tab; });
+    document.querySelectorAll("#bottom-nav .nav-btn").forEach((x) => x.classList.toggle("active", x === b));
+  };
+})();
