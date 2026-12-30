@@ -1,27 +1,98 @@
-window.VOCAB_DATA = [
-  // Sơ cấp I (Bài 1–25: nền N5 -> lên N4)
-  { id: "b1_1", jp: "確認します", kana: "かくにんします", vi: "Xác nhận, kiểm tra", book: "b1", lesson: "Bài 25", cat: "n5" },
-  { id: "b1_2", jp: "連絡します", kana: "れんらくします", vi: "Liên lạc", book: "b1", lesson: "Bài 20", cat: "n5" },
-  { id: "b1_3", jp: "必要", kana: "ひつよう", vi: "Cần thiết", book: "b1", lesson: "Bài 18", cat: "n5" },
-  { id: "b1_4", jp: "予約します", kana: "よやくします", vi: "Đặt trước, đặt lịch", book: "b1", lesson: "Bài 18", cat: "n5" },
-  { id: "b1_5", jp: "直します", kana: "なおします", vi: "Sửa chữa", book: "b1", lesson: "Bài 14", cat: "n5" },
-  { id: "b1_6", jp: "気をつけます", kana: "きをつけます", vi: "Cẩn thận, chú ý", book: "b1", lesson: "Bài 15", cat: "n5" },
-  { id: "b1_7", jp: "運転します", kana: "うんてんします", vi: "Lái xe", book: "b1", lesson: "Bài 18", cat: "n5" },
-  { id: "b1_8", jp: "無理をします", kana: "むりをします", vi: "Làm quá sức", book: "b1", lesson: "Bài 25", cat: "n5" },
+(() => {
+  const B1_LESSONS = [
+    ["わたし", "私", "Tôi"],
+    ["がくせい", "学生", "Sinh viên"],
+    ["これ", "これ", "Cái này"],
+    ["ここ", "ここ", "Chỗ này"],
+    ["いきます", "行きます", "Đi"],
+    ["たべます", "食べます", "Ăn"],
+    ["みます", "見ます", "Xem, nhìn"],
+    ["あたらしい", "新しい", "Mới"],
+    ["すき", "好き", "Thích"],
+    ["あります", "あります", "Có (đồ vật)"],
+    ["ひとつ", "一つ", "1 cái"],
+    ["じかん", "時間", "Thời gian"],
+    ["ほしい", "欲しい", "Muốn"],
+    ["まちます", "待ちます", "Đợi, chờ"],
+    ["つくります", "作ります", "Làm, chế tạo"],
+    ["あびます", "浴びます", "Tắm (vòi sen)"],
+    ["あらいます", "洗います", "Rửa"],
+    ["うんてんします", "運転します", "Lái xe"],
+    ["おもいます", "思います", "Nghĩ"],
+    ["いらない", "要らない", "Không cần"],
+    ["たぶん", "多分", "Có lẽ"],
+    ["すみます", "住みます", "Sống, cư trú"],
+    ["へや", "部屋", "Phòng"],
+    ["てつだいます", "手伝います", "Giúp đỡ"],
+    ["おんがく", "音楽", "Âm nhạc"]
+  ];
 
-  // Sơ cấp II (Bài 26–50: lõi N4)
-  { id: "b2_1", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", book: "b2", lesson: "Bài 41", cat: "n4" },
-  { id: "b2_2", jp: "届きます", kana: "とどきます", vi: "Được gửi tới, đến nơi", book: "b2", lesson: "Bài 27", cat: "n4" },
-  { id: "b2_3", jp: "間に合います", kana: "まにあいます", vi: "Kịp giờ", book: "b2", lesson: "Bài 38", cat: "n4" },
-  { id: "b2_4", jp: "慣れます", kana: "なれます", vi: "Quen với", book: "b2", lesson: "Bài 38", cat: "n4" },
-  { id: "b2_5", jp: "知らせます", kana: "しらせます", vi: "Báo cho biết", book: "b2", lesson: "Bài 41", cat: "n4" },
-  { id: "b2_6", jp: "相談します", kana: "そうだんします", vi: "Bàn bạc, trao đổi", book: "b2", lesson: "Bài 47", cat: "n4" },
-  { id: "b2_7", jp: "確認が取れます", kana: "かくにんがとれます", vi: "Xác nhận được", book: "b2", lesson: "Bài 48", cat: "n4" },
-  { id: "b2_8", jp: "お待たせしました", kana: "おまたせしました", vi: "Xin lỗi để quý khách chờ", book: "b2", lesson: "Bài 49", cat: "n4" },
+  const B2_LESSONS = [
+    ["おきます", "起きます", "Đặt, để"],
+    ["とどきます", "届きます", "Được gửi tới"],
+    ["まにあいます", "間に合います", "Kịp giờ"],
+    ["こわします", "壊します", "Làm hỏng"],
+    ["よごれます", "汚れます", "Bị bẩn"],
+    ["つづけます", "続けます", "Tiếp tục"],
+    ["みつかります", "見つかります", "Được tìm thấy"],
+    ["かんがえます", "考えます", "Suy nghĩ"],
+    ["きこえます", "聞こえます", "Nghe thấy"],
+    ["みえます", "見えます", "Nhìn thấy"],
+    ["こしょう", "故障", "Hỏng hóc, sự cố"],
+    ["ぬれます", "濡れます", "Bị ướt"],
+    ["あつまります", "集まります", "Tập trung"],
+    ["たすかります", "助かります", "Được giúp đỡ"],
+    ["しんぱいします", "心配します", "Lo lắng"],
+    ["もってきます", "持って行きます", "Mang đi"],
+    ["そうだんします", "相談します", "Bàn bạc, trao đổi"],
+    ["かくにんします", "確認します", "Xác nhận, kiểm tra"],
+    ["おまたせしました", "お待たせしました", "Xin lỗi để chờ lâu"],
+    ["きがつきます", "気が付きます", "Nhận ra"],
+    ["あやまります", "謝ります", "Xin lỗi"],
+    ["いわいます", "祝います", "Chúc mừng"],
+    ["なおります", "治ります", "Khỏi bệnh"],
+    ["おくれます", "遅れます", "Trễ, muộn"],
+    ["まもります", "守ります", "Bảo vệ, tuân thủ"]
+  ];
 
-  // Ô tô & xưởng dịch vụ (gắn kèm để ôn thực chiến)
-  { id: "au_1", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", book: "b2", lesson: "Garage", cat: "auto" },
-  { id: "au_2", jp: "ブレーキパッド", kana: "ぶれーきぱっど", vi: "Má phanh", book: "b2", lesson: "Garage", cat: "auto" },
-  { id: "au_3", jp: "整備士", kana: "せいびし", vi: "Kỹ thuật viên sửa chữa", book: "b2", lesson: "Garage", cat: "auto" },
-  { id: "au_4", jp: "点検します", kana: "てんけんします", vi: "Kiểm tra định kỳ", book: "b1", lesson: "Garage", cat: "auto" }
-];
+  const data = [];
+
+  B1_LESSONS.forEach(([kana, kanji, vi], idx) => {
+    const lessonNum = idx + 1;
+    data.push({
+      id: `b1_l${lessonNum}`,
+      jp: kana,
+      kana,
+      kanji,
+      vi,
+      book: "b1",
+      lessonNum,
+      lesson: `Bài ${lessonNum}`,
+      cat: lessonNum >= 18 ? "n4" : "n5"
+    });
+  });
+
+  B2_LESSONS.forEach(([kana, kanji, vi], idx) => {
+    const lessonNum = idx + 26;
+    data.push({
+      id: `b2_l${lessonNum}`,
+      jp: kana,
+      kana,
+      kanji,
+      vi,
+      book: "b2",
+      lessonNum,
+      lesson: `Bài ${lessonNum}`,
+      cat: "n4"
+    });
+  });
+
+  data.push(
+    { id: "au_1", jp: "えんじんおいる", kana: "えんじんおいる", kanji: "エンジンオイル", vi: "Dầu động cơ", book: "b2", lessonNum: 41, lesson: "Bài 41 · Ô tô", cat: "auto" },
+    { id: "au_2", jp: "ぶれーきぱっど", kana: "ぶれーきぱっど", kanji: "ブレーキパッド", vi: "Má phanh", book: "b2", lessonNum: 41, lesson: "Bài 41 · Ô tô", cat: "auto" },
+    { id: "au_3", jp: "せいびし", kana: "せいびし", kanji: "整備士", vi: "Kỹ thuật viên sửa chữa", book: "b2", lessonNum: 48, lesson: "Bài 48 · Ô tô", cat: "auto" },
+    { id: "au_4", jp: "てんけんします", kana: "てんけんします", kanji: "点検します", vi: "Kiểm tra định kỳ", book: "b1", lessonNum: 14, lesson: "Bài 14 · Ô tô", cat: "auto" }
+  );
+
+  window.VOCAB_DATA = data;
+})();
