@@ -28,9 +28,9 @@
   ];
 
   const FALLBACK_VOCAB = [
-    { id: "b1_1", jp: "確認します", kana: "かくにんします", vi: "Xác nhận, kiểm tra", book: "b1", lesson: "Bài 25", cat: "n5" },
-    { id: "b2_1", jp: "故障", kana: "こしょう", vi: "Hỏng hóc, sự cố", book: "b2", lesson: "Bài 41", cat: "n4" },
-    { id: "au_1", jp: "エンジンオイル", kana: "えんじんおいる", vi: "Dầu động cơ", book: "b2", lesson: "Garage", cat: "auto" }
+    { id: "b1_l1", jp: "わたし", kana: "わたし", kanji: "私", vi: "Tôi", book: "b1", lessonNum: 1, lesson: "Bài 1", cat: "n5" },
+    { id: "b2_l26", jp: "おきます", kana: "おきます", kanji: "起きます", vi: "Đặt, để", book: "b2", lessonNum: 26, lesson: "Bài 26", cat: "n4" },
+    { id: "au_1", jp: "えんじんおいる", kana: "えんじんおいる", kanji: "エンジンオイル", vi: "Dầu động cơ", book: "b2", lessonNum: 41, lesson: "Bài 41 · Ô tô", cat: "auto" }
   ];
 
   const VOCAB =
@@ -51,6 +51,7 @@
   })();
   let slow = false;
   let scriptMode = "hiragana";
+  let showKanjiHint = false;
 
   const toast = (msg) => {
     const wrap = document.getElementById("toast-wrap");
@@ -119,35 +120,50 @@
   }
   renderKana();
 
-  // Vocab (lọc theo quyển Sơ cấp I / II + nhóm + tìm kiếm)
+  // Vocab (bài 1–50, hiển thị Hiragana)
   const vocabList = document.getElementById("vocab-list");
   const catSel = document.getElementById("vocab-cat");
   const bookSel = document.getElementById("vocab-book");
+  const lessonSel = document.getElementById("vocab-lesson");
   const searchInp = document.getElementById("vocab-search");
+
+  if (lessonSel) {
+    const opts = ['<option value="all">Tất cả bài (1–50)</option>'];
+    for (let i = 1; i <= 50; i++) {
+      opts.push(`<option value="${i}">Bài ${i}</option>`);
+    }
+    lessonSel.innerHTML = opts.join("");
+  }
 
   const renderVocab = () => {
     if (!vocabList) return;
     const cat = catSel ? catSel.value : "all";
     const book = bookSel ? bookSel.value : "all";
+    const lesson = lessonSel ? lessonSel.value : "all";
     const q = (searchInp ? searchInp.value : "").trim().toLowerCase();
 
     const rows = VOCAB.filter((v) =>
       (cat === "all" || v.cat === cat) &&
       (book === "all" || v.book === book) &&
-      (!q || v.jp.includes(q) || (v.kana || "").includes(q) || v.vi.toLowerCase().includes(q))
+      (lesson === "all" || String(v.lessonNum) === lesson) &&
+      (!q || (v.kana || v.jp).includes(q) || (v.kanji || "").includes(q) || v.vi.toLowerCase().includes(q))
     );
 
     vocabList.innerHTML = rows.map((v) => {
       const done = state.learned.includes(v.id);
       const bookLabel = v.book === "b1" ? "Sơ cấp I" : "Sơ cấp II";
+      const hiraText = v.kana || v.jp;
+      const kanjiPart = showKanjiHint && v.kanji && v.kanji !== hiraText
+        ? ` <span class="meta">[${v.kanji}]</span>`
+        : "";
       return `
         <div class="item-card">
           <div>
-            <div class="jp">${v.jp} <span class="meta">(${v.kana || ""})</span></div>
-            <div class="meta">${v.vi} · <small>${bookLabel} · ${v.lesson || ""}</small></div>
+            <div class="jp">${hiraText}${kanjiPart}</div>
+            <div class="meta">${v.vi} · <small>${bookLabel} · ${v.lesson}</small></div>
           </div>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-mini" data-sp="${v.jp}">Nghe</button>
+            <button type="button" class="btn-mini" data-sp="${hiraText}">Nghe</button>
             <button type="button" class="btn-mini ${done ? "done" : ""}" data-lr="${v.id}">${done ? "Đã thuộc" : "Học"}</button>
           </div>
         </div>
@@ -157,6 +173,7 @@
 
   if (catSel) catSel.onchange = renderVocab;
   if (bookSel) bookSel.onchange = renderVocab;
+  if (lessonSel) lessonSel.onchange = renderVocab;
   if (searchInp) searchInp.oninput = renderVocab;
 
   if (vocabList) {
@@ -193,7 +210,7 @@
     };
   }
 
-  // Quiz (dùng toàn bộ VOCAB đã nạp từ vocab-data.js)
+  // Quiz
   let qIdx = 0;
   const renderQuiz = () => {
     const box = document.getElementById("quiz-box");
@@ -203,7 +220,7 @@
     const opts = [t, ...pool].sort(() => Math.random() - 0.5);
 
     box.innerHTML = `
-      <div class="jp">${t.jp}</div>
+      <div class="jp">${t.kana || t.jp}</div>
       <div class="quiz-options">
         ${opts.map((o) => `<button type="button" class="opt-btn" data-ok="${o.id === t.id}">${o.vi}</button>`).join("")}
       </div>
